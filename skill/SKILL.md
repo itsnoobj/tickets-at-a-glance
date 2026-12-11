@@ -1,11 +1,22 @@
 ---
-name: tickets
+name: tickets-at-a-glance
 description: Maintain a project's single tickets.md (a discovery tree of epics 🏔️ / stories 📘 / tasks ▫️ with status 🟢🟡🔴⚪ and scope/invariant/dod lines) and view it as an interactive zoomable graph with the `tickets` CLI (no LLM). Use when the user mentions tickets.md or a discovery tree, asks to add/update/close tickets, asks to plan or turn a conversation, idea, PRD, or grill-me session into tickets ("plan", "/tickets plan"), or asks to view/open the tickets graph or html.
 ---
 
 # tickets
 
 One project = one `tickets.md` (in the project root). It is the only source. The HTML and Mermaid views are generated from it by a script.
+
+## Examples: request → action
+
+| User says | Do |
+|---|---|
+| "plan this feature into tickets" / "/tickets plan" | Plan mode (below) |
+| "add a story under E2 for CSV export" | Edit: add `S2.n` with one-liner + `dod`, run lint |
+| "T1.2.3 is done" / "close S1.2" | Set 🟢 + `[x]`, update parents, run lint |
+| "S3.1 is blocked on the API key" | Set 🔴, add `— blocked by: API key (@owner)`, run lint |
+| "what's blocked?" / "what's next?" | `grep -n "🔴\|🟡" tickets.md`; answer in ≤ 5 lines |
+| "open the tickets" / "show the graph" | `tickets open`; reply with its output only |
 
 ## Viewing: run the CLI, never read the generated files
 

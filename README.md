@@ -65,6 +65,17 @@ tickets edit     # open it in your editor
 tickets watch    # keep the graph up to date while you edit (run `tickets open` once to see it)
 ```
 
+### Ask your agent
+
+| You say | The agent does |
+|---|---|
+| "Plan this feature into tickets." | Writes epics → stories → tasks into `tickets.md`, runs lint, opens the graph. |
+| "Add a story under E2 for CSV export." | Adds `S2.n` with a one-liner and a `dod`. |
+| "T1.2.3 is done." | Marks it 🟢, updates the parents, runs lint. |
+| "S3.1 is blocked on the API key." | Marks it 🔴 with `blocked by:`. |
+| "What is blocked?" | Lists the 🔴 items in a few lines. |
+| "Open the tickets." | Runs `tickets open`. Or type `! tickets open` and skip the LLM. |
+
 ### You write this → you see this
 
 <table>
