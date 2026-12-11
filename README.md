@@ -78,10 +78,12 @@ tickets watch    # keep the graph up to date while you edit (run `tickets open` 
 | "What is blocked?" | Lists the 🔴 items in a few lines. |
 | "Open the tickets." | Runs `tickets open`. Or type `! tickets open` and skip the LLM. |
 
-### You write this → you see this
+### Your agent writes this → you see this
+
+The skill ([`skill/SKILL.md`](skill/SKILL.md)) gives the agent the format and the rules. `tickets lint` checks the file. To write it by hand, start from `tickets init`.
 
 <table>
-<tr><th>You write this (<code>tickets.md</code>)</th><th>You see this (<code>tickets open</code>)</th></tr>
+<tr><th>Your agent writes this (<code>tickets.md</code>)</th><th>You see this (<code>tickets open</code>)</th></tr>
 <tr>
 <td><img src="docs/img/source-md.png" alt="tickets.md source in an editor"></td>
 <td><img src="docs/img/graph-details.png" alt="Graph with Details on"></td>
