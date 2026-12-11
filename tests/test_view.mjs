@@ -159,3 +159,59 @@ test('setPanel() hides and shows the side panel', () => {
   assert.equal(body.cls.has('nopanel'), false);
   assert.equal(pnl.cls.has('on'), true);
 });
+
+// ---- dependency routing (arcPlan + bracket) ----
+const box = (x1, y1, w, h, kind) => ({ x1, y1, x2: x1 + w, y2: y1 + h, kind });
+
+test('bracket() corners rebuild from weights and distances (LR and TD)', () => {
+  const { run, plain } = load();
+  const rebuild = (ps, pt, b) => {
+    const vx = pt.x - ps.x, vy = pt.y - ps.y, len = Math.hypot(vx, vy);
+    return b.weights.map((w, i) => ({
+      x: Math.round(ps.x + w * vx + b.distances[i] * -vy / len),
+      y: Math.round(ps.y + w * vy + b.distances[i] * vx / len),
+    }));
+  };
+  const ps = { x: 100, y: 10 }, pt = { x: 120, y: 200 };
+  assert.deepEqual(rebuild(ps, pt, plain(run(`bracket(${JSON.stringify(ps)}, ${JSON.stringify(pt)}, 160, true)`))),
+    [{ x: 160, y: 10 }, { x: 160, y: 200 }]);
+  assert.deepEqual(rebuild(ps, pt, plain(run(`bracket(${JSON.stringify(ps)}, ${JSON.stringify(pt)}, 260, false)`))),
+    [{ x: 100, y: 260 }, { x: 120, y: 260 }]);
+});
+
+test('arcPlan(): same-level edge goes on the outer side when nothing is further out', () => {
+  const { run, plain } = load();
+  const boxes = { A: box(100, 0, 80, 20, 'S'), B: box(100, 40, 120, 20, 'S'), C: box(100, 80, 80, 20, 'S') };
+  const [p] = plain(run(`arcPlan([{id:'d', s:'A', t:'C'}], ${JSON.stringify(boxes)}, true)`));
+  assert.equal(p.side, 'out');
+  assert.equal(p.ks, 1); assert.equal(p.kt, 1);
+  assert.ok(p.peak > 220, 'clears the widest node in the span');
+});
+
+test('arcPlan(): same-level edge goes on the inner side when children are further out', () => {
+  const { run, plain } = load();
+  const boxes = { A: box(100, 0, 80, 20, 'S'), C: box(100, 80, 80, 20, 'S'), T: box(260, 40, 60, 20, 'T') };
+  const [p] = plain(run(`arcPlan([{id:'d', s:'A', t:'C'}], ${JSON.stringify(boxes)}, true)`));
+  assert.equal(p.side, 'in');
+  assert.equal(p.ks, -1); assert.equal(p.kt, -1);
+  assert.ok(p.peak < 100, 'runs left of the column');
+});
+
+test('arcPlan(): cross-level edge runs down the gap between the two columns', () => {
+  const { run, plain } = load();
+  const boxes = { S: box(100, 0, 80, 20, 'S'), S2: box(100, 40, 100, 20, 'S'), T: box(280, 80, 60, 20, 'T') };
+  const [p] = plain(run(`arcPlan([{id:'d', s:'S', t:'T'}], ${JSON.stringify(boxes)}, true)`));
+  assert.equal(p.side, 'gap');
+  assert.equal(p.ks, 1); assert.equal(p.kt, -1);   // leave the story on its outer side, enter the task on its inner side
+  assert.ok(p.peak > 200 && p.peak < 280, 'inside the gap');
+});
+
+test('arcPlan(): overlapping spans get separate lanes', () => {
+  const { run, plain } = load();
+  const boxes = { A: box(0, 0, 50, 20, 'S'), B: box(0, 40, 50, 20, 'S'), C: box(0, 80, 50, 20, 'S') };
+  const plans = plain(run(`arcPlan([{id:'ac', s:'A', t:'C'}, {id:'ab', s:'A', t:'B'}], ${JSON.stringify(boxes)}, true)`));
+  const by = Object.fromEntries(plans.map(p => [p.id, p]));
+  assert.equal(by.ab.lane, 0);                     // shorter span first
+  assert.equal(by.ac.lane, 1);
+  assert.ok(by.ac.peak > by.ab.peak);
+});

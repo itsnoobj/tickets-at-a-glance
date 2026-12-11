@@ -71,6 +71,68 @@ function elements(){
   }
   return els;
 }
+// Dependency arcs, so "blocks" edges never run over a column of nodes.
+// Same level: leave and enter on one side and bend past every node of the span. That side
+// is outer (right in LR, bottom in TD) when nothing is drawn further out, else inner.
+// Different levels: leave the upper level on its outer side, enter the lower level on its
+// inner side, and run down the gap between the two columns. Overlapping spans get lanes.
+// boxes: {id: {x1, x2, y1, y2, kind}}. Plan ends: +1 = outer side, -1 = inner side.
+const RANK = {E:0, S:1, T:2};
+function arcPlan(deps, boxes, lr){
+  const [lo1, hi2, in1, out] = lr ? ['y1', 'y2', 'x1', 'x2'] : ['x1', 'x2', 'y1', 'y2'];
+  const plans = deps.map(d => {
+    const s = boxes[d.s], t = boxes[d.t];
+    const lo = Math.min(s[lo1], t[lo1]), hi = Math.max(s[hi2], t[hi2]);
+    const span = Object.values(boxes).filter(b => b[hi2] > lo && b[lo1] < hi);
+    if(s.kind !== t.kind){
+      const [up, down] = RANK[s.kind] < RANK[t.kind] ? [s.kind, t.kind] : [t.kind, s.kind];
+      const a = Math.max(...span.filter(b => b.kind===up).map(b => b[out]));
+      const z = Math.min(...span.filter(b => b.kind===down).map(b => b[in1]));
+      const ks = s.kind===up ? 1 : -1;
+      return {id:d.id, lo, hi, side:'gap', ks, kt:-ks, edge:(a + z)/2};
+    }
+    const reach = Math.max(s[out], t[out]);
+    const inner = span.some(b => b[in1] > reach);
+    const edge = inner ? Math.min(...span.filter(b => b.kind===s.kind).map(b => b[in1]))
+                       : Math.max(...span.map(b => b[out]));
+    const k = inner ? -1 : 1;
+    return {id:d.id, lo, hi, side: inner ? 'in' : 'out', ks:k, kt:k, edge};
+  });
+  plans.sort((a, b) => (a.hi - a.lo) - (b.hi - b.lo));
+  const placed = [];
+  for(const p of plans){
+    let lane = 0;
+    while(placed.some(q => q.side===p.side && q.lane===lane && q.hi > p.lo && q.lo < p.hi)) lane++;
+    p.lane = lane;
+    p.peak = p.side==='out' ? p.edge + 20 + lane*14 : p.side==='in' ? p.edge - 16 - lane*10 : p.edge + (lane%2 ? 1 : -1)*Math.ceil(lane/2)*10;
+    placed.push(p);
+  }
+  return plans;
+}
+// Bracket route for an edge from ps to pt: out to the lane `peak`, along it, then in.
+// Returns the two corner points as Cytoscape segment weights/distances, which are relative
+// to the source→target chord (distance is along the normal (-vy, vx)).
+function bracket(ps, pt, peak, lr){
+  const corners = lr ? [{x:peak, y:ps.y}, {x:peak, y:pt.y}] : [{x:ps.x, y:peak}, {x:pt.x, y:peak}];
+  const vx = pt.x - ps.x, vy = pt.y - ps.y, len2 = vx*vx + vy*vy || 1, len = Math.sqrt(len2);
+  return {
+    weights: corners.map(c => ((c.x - ps.x)*vx + (c.y - ps.y)*vy)/len2),
+    distances: corners.map(c => ((c.x - ps.x)*-vy + (c.y - ps.y)*vx)/len),
+  };
+}
+function routeDeps(){
+  const lr = st.dir==='LR', boxes = {};
+  cy.nodes().forEach(n => { const b = n.boundingBox(); boxes[n.id()] = {x1:b.x1, x2:b.x2, y1:b.y1, y2:b.y2, kind:n.data('kind')}; });
+  const deps = cy.edges('.dep').map(e => ({id:e.id(), s:e.source().id(), t:e.target().id()}));
+  for(const p of arcPlan(deps, boxes, lr)){
+    const e = cy.$id(p.id);
+    const side = k => lr ? `${50*k}% 0%` : `0% ${50*k}%`;
+    const at = (n, k) => lr ? {x:n.position('x') + k*n.width()/2, y:n.position('y')} : {x:n.position('x'), y:n.position('y') + k*n.height()/2};
+    const b = bracket(at(e.source(), p.ks), at(e.target(), p.kt), p.peak, lr);
+    e.style({'curve-style':'segments', 'edge-distances':'endpoints', 'segment-weights':b.weights,
+             'segment-distances':b.distances, 'source-endpoint':side(p.ks), 'target-endpoint':side(p.kt)});
+  }
+}
 const STYLE = [
   {selector:'node', style:{shape:'round-rectangle', width:'data(w)', height:'data(h)', label:'data(label)',
     'text-wrap':'wrap', 'text-valign':'center', 'text-halign':'center', 'text-justification':'left',
@@ -81,8 +143,7 @@ const STYLE = [
   {selector:'node[kind="T"]', style:{'font-size':11, 'border-style':'dashed'}},
   {selector:'edge.tree', style:{'curve-style':'taxi', 'taxi-direction':'rightward', width:1.5, 'line-color':'#adb5bd'}},
   {selector:'edge.dep', style:{'curve-style':'bezier', 'line-style':'dashed', 'line-color':'#c92a2a', width:2,
-    'target-arrow-shape':'triangle', 'target-arrow-color':'#c92a2a', label:'blocks', 'font-size':10, color:'#c92a2a',
-    'text-background-color':'#fff', 'text-background-opacity':1, 'text-background-padding':2}},
+    'target-arrow-shape':'triangle', 'target-arrow-color':'#c92a2a'}},
   {selector:'.faded', style:{opacity:0.12}},
   {selector:'node:selected', style:{'border-color':'#1c7ed6', 'border-width':4}},
 ];
@@ -99,6 +160,8 @@ function render(fit){
   cy.add(elements());
   cy.style().selector('edge.tree').style('taxi-direction', st.dir==='LR' ? 'rightward' : 'downward').update();
   cy.elements('node, edge.tree').layout({name:'dagre', rankDir:st.dir, nodeSep:18, rankSep:70, edgeSep:10, fit:!!fit, padding:30, animate:false}).run();
+  routeDeps();
+  if(fit) cy.fit(undefined, 30);
   if(!fit && z){ cy.zoom(z); cy.pan(p); }
   if(st.sel && cy.$id(st.sel).length) cy.$id(st.sel).select();
   filter();
@@ -136,7 +199,7 @@ function panel(n){
       + `<h4>Lint</h4>` + (T.lint.length ? T.lint.map(l => `<div class="lint">${esc(l)}</div>`).join('') : '<div class="meta">clean</div>')
       + (bl.length ? `<h4>🔴 Blocked</h4><ul class="list">${bl.map(li).join('')}</ul>` : '')
       + `<h4>Epics</h4><ul class="list">${T.nodes.filter(x => x.kind==='E').map(li).join('')}</ul>`
-      + `<h4>How to use</h4><div class="help">Scroll to zoom · drag to pan<br>Click a node for its details<br>Double-click to collapse or expand<br>Details = show scope/invariant/dod on nodes<br>The page reloads data when the script runs again</div>`;
+      + `<h4>How to use</h4><div class="help">Scroll to zoom · drag to pan<br>Click a node for its details<br>Double-click to collapse or expand<br><span style="color:#c92a2a">Red dashed arrow</span>: A ⟶ B means A blocks B<br>Details = show scope/invariant/dod on nodes<br>The page reloads data when the script runs again</div>`;
   } else {
     const kids = T.nodes.filter(k => k.parent===n.id);
     const rows = T.details.filter(([f]) => n.d[f]);

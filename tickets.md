@@ -76,7 +76,7 @@ Level:  🏔️ epic · 📘 story · ▫️ task
     > dod: page works with no network
   - [ ] 📘 ⚪ **S5.3 Plan mode test run** — use plan mode on a real project
     > dod: one real tickets.md made from a grill-me session
-  - [ ] 📘 ⚪ **S5.4 Clearer dependency arrows** — blocks arrows do not run along the story column
+  - [x] 📘 🟢 **S5.4 Clearer dependency arrows** — blocks arrows do not run along the story column
     > dod: in the example, no blocks arrow passes over another node
   - [ ] 📘 ⚪ **S5.5 Label sizing** — emoji and text do not overlap; no single-word lines
     > dod: graph-details screenshot shows no overlap and no orphan words
