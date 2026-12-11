@@ -56,14 +56,14 @@ Level:  🏔️ epic · 📘 story · ▫️ task
   - [x] 📘 🟢 **S3.3 CONTRIBUTING.md** — principles, repo map, 3 extend recipes
     > dod: under 90 lines
 
-- [ ] 🏔️ 🟡 **E4 Publish** — public repo on GitHub, used on this machine
+- [x] 🏔️ 🟢 **E4 Publish** — public repo on GitHub, used on this machine
   > scope: GitHub repo, local install · not: announcements
   > dod: repo is public, CI is green, local skill points to the repo
   - [x] 📘 🟢 **S4.1 Final name** — tickets-at-a-glance
     > dod: name chosen; all files use it
   - [x] 📘 🟢 **S4.2 Review and integrate** — check the output of the 3 agents — blocked by: S2.4, S3.2
     > dod: tests green; images checked; no personal data
-  - [ ] 📘 🟡 **S4.3 Push public** — create repo, push, add topics — blocked by: S4.1, S4.2
+  - [x] 📘 🟢 **S4.3 Push public** — create repo, push, add topics — blocked by: S4.1, S4.2
     > dod: public URL works; CI badge green
   - [x] 📘 🟢 **S4.4 Switch local install** — replace tree-view skill with install.sh — blocked by: S4.3
     > dod: `tickets --help` runs from the repo version
