@@ -30,7 +30,7 @@ Level:  🏔️ epic · 📘 story · ▫️ task
 - [x] 🏔️ 🟢 **E2 Repo packaging** — clean layout that is easy to extend
   > scope: layout, install, tests, CI · not: PyPI or Homebrew package
   > invariant: stdlib only; no personal data or local paths in the repo
-  > dod: tests pass in CI on Python 3.9 and 3.12
+  > dod: tests pass in CI on Python 3.10 and 3.13
   - [x] 📘 🟢 **S2.1 Refactor layout** — tree.py, to_html.py, to_mermaid.py, view.html
     > dod: old file names removed; same features
   - [x] 📘 🟢 **S2.2 Plan mode in skill** — turn a conversation into tickets
@@ -65,7 +65,7 @@ Level:  🏔️ epic · 📘 story · ▫️ task
     > dod: tests green; images checked; no personal data
   - [ ] 📘 🟡 **S4.3 Push public** — create repo, push, add topics — blocked by: S4.1, S4.2
     > dod: public URL works; CI badge green
-  - [ ] 📘 ⚪ **S4.4 Switch local install** — replace tree-view skill with install.sh — blocked by: S4.3
+  - [x] 📘 🟢 **S4.4 Switch local install** — replace tree-view skill with install.sh — blocked by: S4.3
     > dod: `tickets --help` runs from the repo version
 
 - [ ] 🏔️ ⚪ **E5 Later** — ideas after v0.1

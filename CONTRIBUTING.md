@@ -5,7 +5,7 @@ Thank you for your help. Keep changes small and easy to read.
 ## Principles
 
 - **Simple over clever.** A new reader must understand a change in one pass.
-- **Standard library only.** Python 3.9+. No `pip install`.
+- **Standard library only.** Python 3.10+. No `pip install`.
 - **One file is the source of truth.** `tickets.md` holds everything. Views are generated and can be deleted.
 - **No LLM in the render path.** A script draws every view.
 - **The format is for humans first.** A person must be able to read and edit `tickets.md` in any editor.

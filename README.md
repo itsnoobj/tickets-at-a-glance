@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/itsnoobj/tickets-at-a-glance/actions/workflows/test.yml/badge.svg)](https://github.com/itsnoobj/tickets-at-a-glance/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![No LLM to render](https://img.shields.io/badge/render-no%20LLM-brightgreen.svg)](#how-it-works)
 
 **One markdown file of tickets. One command. A graph you understand at a glance.**
@@ -109,7 +109,7 @@ This repo plans itself with its own tool: [tickets.md](tickets.md).
 
 ### CLI
 
-`tickets` is Python 3.9+, standard library only. It finds `tickets.md` in the current folder or a parent folder. Use `-f PATH` for another file.
+`tickets` is Python 3.10+, standard library only. It finds `tickets.md` in the current folder or a parent folder. Use `-f PATH` for another file.
 
 | Command | What it does |
 |---|---|
