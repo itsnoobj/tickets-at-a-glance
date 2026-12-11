@@ -14,7 +14,7 @@ This README uses progressive disclosure. Read only the layer you need:
 
 ## Layer 1 · 10 seconds
 
-You write your plan as a ticket tree in `tickets.md`. `tickets open` shows it as an interactive graph.
+Your coding agent writes the plan as a ticket tree in `tickets.md` (or you do). `tickets open` shows it as an interactive graph. Based on [Discovery Trees](https://www.industriallogic.com/blog/discovery-trees/).
 
 ![Demo: zoom, details, side panel, collapse](docs/img/demo.gif)
 
@@ -27,9 +27,10 @@ You write your plan as a ticket tree in `tickets.md`. `tickets open` shows it as
 
 ## Layer 2 · 1 minute
 
-### Copy this prompt into your coding agent
+### Install
 
-Works in Claude Code, Codex, and Kiro.
+<details>
+<summary><b>Copy this prompt into your coding agent</b> (Claude Code, Codex, Kiro)</summary>
 
 ```text
 Install tickets-at-a-glance for me:
@@ -43,13 +44,18 @@ Install tickets-at-a-glance for me:
 Tell me the result of each step.
 ```
 
-Or install by hand:
+</details>
+
+<details>
+<summary><b>Or install by hand</b> (3 commands)</summary>
 
 ```bash
 git clone https://github.com/itsnoobj/tickets-at-a-glance ~/.tickets-at-a-glance
 ~/.tickets-at-a-glance/install.sh
 tickets --help
 ```
+
+</details>
 
 ### Quickstart
 
@@ -107,7 +113,8 @@ Each item is one line: `ID Title — one-liner`. Indentation sets the parent. Se
 
 This repo plans itself with its own tool: [tickets.md](tickets.md).
 
-### CLI
+<details>
+<summary><b>CLI commands</b></summary>
 
 `tickets` is Python 3.10+, standard library only. It finds `tickets.md` in the current folder or a parent folder. Use `-f PATH` for another file.
 
@@ -120,7 +127,10 @@ This repo plans itself with its own tool: [tickets.md](tickets.md).
 | `tickets lint` | Check status consistency, 🔴 without `blocked by:`, story without `dod`. |
 | `tickets mermaid` | Write a Mermaid view to `tickets.view.md` (opens in [mo](https://github.com/k1LoW/mo) if installed). |
 
-### Page controls
+</details>
+
+<details>
+<summary><b>Page controls</b> (zoom, details, collapse, filter)</summary>
 
 ![Graph overview of the example tickets.md](docs/img/graph-overview.png)
 
@@ -145,6 +155,8 @@ This repo plans itself with its own tool: [tickets.md](tickets.md).
 </tr>
 </table>
 
+</details>
+
 ### Recommended workflow
 
 ```mermaid
@@ -160,16 +172,28 @@ flowchart LR
 ```
 
 1. Write the idea or PRD in plain words.
-2. Optional: let the agent interview you with Matt Pocock's `grill-me` skill (`claude plugin install mattpocock-skills@claude-plugins-official`).
+2. Optional: let the agent interview you with Matt Pocock's [`grill-me`](https://github.com/mattpocock/skills) skill (`claude plugin install mattpocock-skills@claude-plugins-official`).
 3. Ask the agent to plan it into `tickets.md`. The skill sets the rules (see below).
 4. Run `tickets open`, then `tickets watch` in a terminal.
 5. Read the graph. Edit `tickets.md` when the plan is wrong.
 6. Let agents update status as they work. They run `tickets lint` after each edit.
 7. Check the 🔴 list in the overview panel. Unblock what only you can unblock.
 
-**Plan mode rules (from `skill/SKILL.md`):** stories are tracer-bullet vertical slices. Each story has a testable `dod`. Out-of-scope goes to `not:`. Must-stay-true goes to `invariant:`. Order goes to `blocked by:`.
+<details>
+<summary><b>Plan mode rules</b> (from <code>skill/SKILL.md</code>)</summary>
+
+Stories are tracer-bullet vertical slices. Each story has a testable `dod`. Out-of-scope goes to `not:`. Must-stay-true goes to `invariant:`. Order goes to `blocked by:`.
+
+</details>
 
 ### Why it is lean
+
+- **Tokens:** a script draws the graph. An agent reads one summary line (about 100 tokens).
+- **Your attention:** one file, one line per item, color before text, collapse and filter.
+- **Progressive load:** line → detail lines → Details toggle → side panel. Open more only when you need it.
+
+<details>
+<summary><b>Why it is lean, in detail</b></summary>
 
 **1. Tokens**
 
@@ -192,6 +216,8 @@ flowchart LR
 **3. Progressive load**
 
 The line → the `>` detail lines (your editor can fold them) → the **Details** toggle → the side panel. You open more only when you need more. This README uses the same layers.
+
+</details>
 
 ---
 
@@ -258,7 +284,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-The motivation comes from LangChain's post [The unreasonable effectiveness of ticketing systems for agents](https://www.langchain.com/blog/unreasonable-effectiveness-of-ticketing-systems-for-agents). Tickets carry scope and "done" from human to agent, blockers and approvals from agent to human, and work breakdown from agent to agent. This repo is the lightweight, file-based version, made for human eyes. The graph uses [Cytoscape.js](https://js.cytoscape.org/) and [dagre](https://github.com/dagrejs/dagre).
+- **Concept:** [Discovery Trees](https://www.industriallogic.com/blog/discovery-trees/) from Industrial Logic. Grow the tree as you discover work, in thin vertical slices. This repo adds a file format, a graph, and agent rules.
+- **Input step:** [`grill-me`](https://github.com/mattpocock/skills) by Matt Pocock, an interview that resolves the plan before it becomes tickets.
+- **Motivation:** LangChain's post [The unreasonable effectiveness of ticketing systems for agents](https://www.langchain.com/blog/unreasonable-effectiveness-of-ticketing-systems-for-agents). Tickets carry scope and "done" from human to agent, blockers and approvals from agent to human, and work breakdown from agent to agent. This repo is the lightweight, file-based version, made for human eyes. The graph uses [Cytoscape.js](https://js.cytoscape.org/) and [dagre](https://github.com/dagrejs/dagre).
 
 ## License
 

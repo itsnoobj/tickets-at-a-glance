@@ -68,7 +68,7 @@ Level:  🏔️ epic · 📘 story · ▫️ task
   - [x] 📘 🟢 **S4.4 Switch local install** — replace tree-view skill with install.sh — blocked by: S4.3
     > dod: `tickets --help` runs from the repo version
 
-- [ ] 🏔️ ⚪ **E5 Later** — ideas after v0.1
+- [ ] 🏔️ 🟡 **E5 Later** — ideas after v0.1
   > dod: each idea is a story or is removed
   - [ ] 📘 ⚪ **S5.1 Live demo on GitHub Pages** — try the graph with no install
     > dod: demo link in README works
@@ -84,3 +84,5 @@ Level:  🏔️ epic · 📘 story · ▫️ task
     > dod: story text is at least 10 px at fit on a 1440 px screen
   - [ ] 📘 ⚪ **S5.7 Small polish** — search placeholder, collapsed marker, collapsed epic counts
     > dod: all three show correctly
+  - [x] 📘 🟢 **S5.8 README lean pass** — collapse secondary sections; credit Discovery Trees and grill-me
+    > dod: install, CLI, controls, plan rules, lean detail are collapsible; credits link both
