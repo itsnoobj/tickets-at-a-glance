@@ -69,6 +69,8 @@ tickets watch    # keep the graph up to date while you edit (run `tickets open` 
 
 | You say | The agent does |
 |---|---|
+| `/tickets-at-a-glance` (no tickets.md yet) | Plans from the current conversation. With no context, it asks 5 short questions first. |
+| `/tickets-at-a-glance` (tickets.md exists) | Opens the graph and lists what is 🔴 blocked and 🟡 in progress. |
 | "Plan this feature into tickets." | Writes epics → stories → tasks into `tickets.md`, runs lint, opens the graph. |
 | "Add a story under E2 for CSV export." | Adds `S2.n` with a one-liner and a `dod`. |
 | "T1.2.3 is done." | Marks it 🟢, updates the parents, runs lint. |

@@ -7,6 +7,25 @@ description: Maintain a project's single tickets.md (a discovery tree of epics �
 
 One project = one `tickets.md` (in the project root). It is the only source. The HTML and Mermaid views are generated from it by a script.
 
+## When invoked: pick the first case that applies
+
+| Case | Do |
+|---|---|
+| Arguments ask for a change or a view ("T1.2.3 done", "open") | Do it (see Examples) |
+| Arguments are plan input (text, a file path, a URL) | Plan mode with that input |
+| No arguments, tickets.md exists | `tickets lint` + `tickets open`. Reply with the summary line, then 🔴 and 🟡 items (≤ 5 lines). If this conversation has decisions not in tickets.md, offer in one line to add them |
+| No arguments, no tickets.md, the conversation has decisions (an idea, PRD, design talk, grill-me) | Say in ≤ 3 lines what you will plan from, then Plan mode |
+| No arguments, no tickets.md, no context | Ask the intake questions below in one message, then Plan mode |
+
+**Intake questions** (ask all in one message; accept short answers; ask again only for a missing "done"):
+1. What are you building, and for whom?
+2. What does "done" look like for the first version? One result someone can see or test.
+3. What is out of scope?
+4. What must stay true? (constraints, rules, things not to break)
+5. What is already done or decided?
+
+For a deeper interview, offer Matt Pocock's `grill-me` skill first.
+
 ## Examples: request → action
 
 | User says | Do |
@@ -53,7 +72,7 @@ Rules: level emoji first, status second. `[x]` only with 🟢. 🔴 needs `block
 
 ## Plan mode: turn decisions into tickets
 
-Use when the user says "plan" or "/tickets plan", or asks to turn a conversation, idea, PRD, or grill-me session into tickets. Optional input step: run Matt Pocock's `grill-me` skill first to settle the decisions.
+Input comes from the "When invoked" table: arguments, the conversation, or the intake answers. Map answers: done → `dod`, out of scope → `not:`, must stay true → `invariant:`, order → `blocked by:`.
 
 1. If tickets.md is missing, run `tickets init` and replace the sample epic.
 2. Find the highest existing IDs (`grep -n "E[0-9]" tickets.md`). Continue that numbering.

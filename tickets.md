@@ -92,3 +92,5 @@ Level:  🏔️ epic · 📘 story · ▫️ task
     > dod: CI green with coverage ≥ 90% and node tests for view.html
   - [x] 📘 🟢 **S5.10 Page fits the window** — toolbar and panel never cut off; Panel toggle
     > dod: no horizontal overflow at 1100 px and 700 px in headless Chrome
+  - [x] 📘 🟢 **S5.11 Clear skill input** — invocation order: args → tickets.md → conversation → intake questions
+    > dod: SKILL.md has a "When invoked" table and 5 intake questions; README shows both no-arg cases
