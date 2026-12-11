@@ -21,7 +21,7 @@ DETAILS = [
 KEYS = "|".join(k for k, _ in DETAILS)
 
 ITEM = re.compile(
-    r"^(?P<ind> *)- \[(?P<box>.)\]\s*(?:(?:🏔️|🏔|📘|▫️|▫)\s*)?(?:(?P<st>[🟢🟡🔴⚪])\s*)?"
+    r"^(?P<ind> *)- \[(?P<box>.)\]\s*(?:(?:🏔️|🏔|📘|▫️|▫)\s*)?(?:(?P<st>[🟢🟡🔴⚪])\ufe0f?\s*)?"
     r"(?:\*\*)?(?P<id>[EST][\d.]+)\s+(?P<rest>.*)$"
 )
 DETAIL = re.compile(rf"^ *> *(?P<k>{KEYS})\s*:\s*(?P<v>.*)$", re.I)

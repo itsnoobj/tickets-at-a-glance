@@ -86,3 +86,7 @@ Level:  🏔️ epic · 📘 story · ▫️ task
     > dod: all three show correctly
   - [x] 📘 🟢 **S5.8 README lean pass** — collapse secondary sections; credit Discovery Trees and grill-me
     > dod: install, CLI, controls, plan rules, lean detail are collapsible; credits link both
+  - [x] 📘 🟢 **S5.9 Tests for every script** — one test file per script, coverage in CI
+    > scope: tree, to_mermaid, to_html, CLI, install.sh, view.html logic · not: browser UI tests
+    > invariant: tests never touch the real HOME or open a browser
+    > dod: CI green with coverage ≥ 90% and node tests for view.html

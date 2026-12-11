@@ -66,10 +66,16 @@ def watch(src):
     try:
         while True:
             time.sleep(1)
-            m = src.stat().st_mtime
+            try:
+                m = src.stat().st_mtime
+            except FileNotFoundError:
+                continue  # some editors replace the file on save; check again next tick
             if m != last:
                 last = m
-                write(src)
+                try:
+                    write(src)
+                except SystemExit as e:  # e.g. the file is empty in the middle of a save
+                    print(e)
     except KeyboardInterrupt:
         pass
 
