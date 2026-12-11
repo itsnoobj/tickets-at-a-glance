@@ -5,14 +5,15 @@
 <script src="https://unpkg.com/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font:13px -apple-system,system-ui,sans-serif;color:#212529;display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto 1fr;height:100vh}
-#bar{grid-column:1/3;display:flex;gap:6px;align-items:center;padding:7px 12px;border-bottom:1px solid #dee2e6;flex-wrap:wrap;background:#fff}
+body{margin:0;font:13px -apple-system,system-ui,sans-serif;color:#212529;display:grid;--pw:min(380px,40vw);grid-template-columns:minmax(0,1fr) var(--pw);grid-template-rows:auto minmax(0,1fr);height:100vh;overflow:hidden}
+body.nopanel{--pw:0px} body.nopanel #panel{display:none}
+#bar{grid-column:1/3;display:flex;gap:6px;align-items:center;padding:7px 12px;border-bottom:1px solid #dee2e6;flex-wrap:wrap;background:#fff;min-width:0}
 #sum{margin-right:auto;font-weight:600}
-#cy{background:#f8f9fa;min-height:0}
-#panel{border-left:1px solid #dee2e6;padding:14px 16px;overflow:auto;background:#fff}
+#cy{background:#f8f9fa;min-height:0;min-width:0}
+#panel{border-left:1px solid #dee2e6;padding:14px 16px;overflow:auto;background:#fff;min-width:0;overflow-wrap:anywhere}
 button,.chip{border:1px solid #ced4da;background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font:inherit;user-select:none}
 button.on,.chip.on{background:#212529;color:#fff;border-color:#212529}
-input{border:1px solid #ced4da;border-radius:6px;padding:4px 8px;font:inherit;width:180px}
+input{border:1px solid #ced4da;border-radius:6px;padding:4px 8px;font:inherit;width:min(180px,28vw)}
 h3{margin:4px 0 6px;font-size:16px} h4{margin:16px 0 6px;font-size:13px;color:#495057}
 dt{font-weight:600;margin-top:10px} dd{margin:2px 0 0;white-space:pre-wrap}
 .meta{font-size:12px;color:#868e96} .lint{color:#c92a2a;font-size:12px;margin:2px 0}
@@ -21,11 +22,11 @@ ul.list{padding:0;margin:0} ul.list li{list-style:none;cursor:pointer;padding:3p
 </style></head><body>
 <div id="bar">
   <span id="sum">loading…</span>
-  <input id="q" placeholder="search (Enter = zoom to hits)">
+  <input id="q" placeholder="search…" title="Type to filter. Press Enter to zoom to the hits.">
   <span class="chip" data-s="todo" title="todo">⚪</span><span class="chip" data-s="doing" title="in progress">🟡</span>
   <span class="chip" data-s="blocked" title="blocked">🔴</span><span class="chip" data-s="done" title="done">🟢</span>
   <button id="det">Details</button><button id="tsk">Tasks</button><button id="dir">LR</button>
-  <button id="exp">Expand all</button><button id="fit">Fit</button>
+  <button id="exp">Expand all</button><button id="fit">Fit</button><button id="pnl" title="Show or hide the side panel">Panel</button>
 </div>
 <div id="cy"></div><div id="panel"></div>
 <script>
@@ -158,6 +159,9 @@ $('tsk').onclick = e => { st.tasks = !st.tasks; e.target.classList.toggle('on', 
 $('dir').onclick = e => { st.dir = st.dir==='LR' ? 'TB' : 'LR'; e.target.textContent = st.dir==='LR' ? 'LR' : 'TD'; render(true); };
 $('exp').onclick = () => { st.collapsed.clear(); render(true); };
 $('fit').onclick = () => cy.fit(undefined, 30);
+function setPanel(on){ document.body.classList.toggle('nopanel', !on); $('pnl').classList.toggle('on', on); if(cy) cy.resize(); }
+$('pnl').onclick = () => setPanel(document.body.classList.contains('nopanel'));
+setPanel(window.innerWidth >= 800);
 $('q').oninput = e => { st.q = e.target.value; filter(); };
 $('q').onkeydown = e => { if(e.key==='Enter'){ const hit = cy.nodes().not('.faded'); if(hit.length) cy.animate({fit:{eles:hit, padding:60}}, {duration:300}); } };
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => {

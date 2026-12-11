@@ -21,12 +21,19 @@ const NODES = [
 const DEPS = [['T3', 'T1'], ['T1', 'T2'], ['S3', 'S1'], ['S2', 'S3'], ['X9', 'S1']];
 
 function load(nodes = NODES, deps = DEPS) {
-  const el = () => ({ classList: { add() {}, toggle() {} }, dataset: {}, textContent: '' });
+  const el = () => {
+    const cls = new Set();
+    return { cls, dataset: {}, textContent: '', classList: {
+      add: c => cls.add(c), contains: c => cls.has(c),
+      toggle: (c, on) => ((on ?? !cls.has(c)) ? cls.add(c) : cls.delete(c)),
+    } };
+  };
+  const body = el(), pnl = el();
   const ctx = vm.createContext({
-    window: {}, console, setInterval: () => 0,
+    window: { innerWidth: 1200 }, console, setInterval: () => 0,
     cytoscape: { use() {} }, cytoscapeDagre: {},
     document: {
-      getElementById: el, querySelectorAll: () => [],
+      body, getElementById: id => (id === 'pnl' ? pnl : el()), querySelectorAll: () => [],
       createElement: () => ({ remove() {} }), head: { appendChild() {} },
     },
   });
@@ -35,7 +42,7 @@ function load(nodes = NODES, deps = DEPS) {
   vm.runInContext('T = __in; T.byid = Object.fromEntries(T.nodes.map(n => [n.id, n]));', ctx);
   const run = code => vm.runInContext(code, ctx);
   const plain = x => JSON.parse(JSON.stringify(x)); // values from the vm realm -> this realm
-  return { ctx, run, st: run('st'), byid: run('T.byid'), plain };
+  return { ctx, run, st: run('st'), byid: run('T.byid'), plain, body, pnl };
 }
 
 const ids = (els, cls) => els.filter(e => e.classes === cls).map(e => `${e.data.source}>${e.data.target}`).sort();
@@ -140,4 +147,15 @@ test('esc() escapes HTML special characters', () => {
   const { run } = load();
   assert.equal(run(`esc('<a href="x">&</a>')`), '&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');
   assert.equal(run('esc(null)'), '');
+});
+
+test('setPanel() hides and shows the side panel', () => {
+  const { run, body, pnl } = load();
+  assert.equal(body.cls.has('nopanel'), false); // wide window: panel shown at load
+  run('setPanel(false)');
+  assert.equal(body.cls.has('nopanel'), true);
+  assert.equal(pnl.cls.has('on'), false);
+  run('setPanel(true)');
+  assert.equal(body.cls.has('nopanel'), false);
+  assert.equal(pnl.cls.has('on'), true);
 });

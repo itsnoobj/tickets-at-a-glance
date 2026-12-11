@@ -90,3 +90,5 @@ Level:  🏔️ epic · 📘 story · ▫️ task
     > scope: tree, to_mermaid, to_html, CLI, install.sh, view.html logic · not: browser UI tests
     > invariant: tests never touch the real HOME or open a browser
     > dod: CI green with coverage ≥ 90% and node tests for view.html
+  - [x] 📘 🟢 **S5.10 Page fits the window** — toolbar and panel never cut off; Panel toggle
+    > dod: no horizontal overflow at 1100 px and 700 px in headless Chrome
