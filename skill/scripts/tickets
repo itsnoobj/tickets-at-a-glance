@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""tickets: one tickets.md per project, viewed as an interactive graph. No LLM.
+
+  tickets          same as: tickets open
+  tickets init     create ./tickets.md from the template (if missing)
+  tickets edit     open tickets.md in $EDITOR (default: code)
+  tickets open     generate tickets.view.html from tickets.md and open it in the browser
+  tickets watch    regenerate on every save (the open page reloads within 2 s)
+  tickets lint     check status consistency and missing dod (exit 1 on warnings)
+  tickets mermaid  write tickets.view.md (Mermaid) and open it in mo
+  tickets help     show this help
+
+tickets.md is found in the current folder or the nearest parent folder.
+Use -f PATH to name another file.
+"""
+import os, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import to_html  # noqa: E402
+import to_mermaid  # noqa: E402
+import tree  # noqa: E402
+
+TEMPLATE = """# Tickets: {name}
+Status: ⚪ todo · 🟡 in progress · 🟢 done · 🔴 blocked
+Level:  🏔️ epic · 📘 story · ▫️ task
+
+- [ ] 🏔️ ⚪ **E1 First epic** — one line on the outcome
+  > scope: what is in · not: what is out
+  > invariant: what must stay true
+  > dod: how we know it is done
+  - [ ] 📘 ⚪ **S1.1 First story** — one line on the user-visible change
+    > scope: … · not: …
+    > invariant: …
+    > dod: …
+    - [ ] ▫️ ⚪ T1.1.1 First task
+"""
+
+
+def find(explicit):
+    """The -f path, else tickets.md in the current folder or the nearest parent."""
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    for d in [Path.cwd(), *Path.cwd().parents]:
+        if (d / "tickets.md").exists():
+            return d / "tickets.md"
+    return Path.cwd() / "tickets.md"
+
+
+def main():
+    a = sys.argv[1:]
+    f = None
+    if "-f" in a:
+        i = a.index("-f")
+        if i + 1 >= len(a):
+            sys.exit("-f needs a path")
+        f = a[i + 1]
+        del a[i:i + 2]
+    cmd = a[0] if a else "open"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return
+    src = find(f)
+    if cmd == "init":
+        if src.exists():
+            sys.exit(f"exists: {src}")
+        src.write_text(TEMPLATE.format(name=src.parent.name), encoding="utf-8")
+        print(f"created: {src}")
+        return
+    if not src.exists():
+        sys.exit(f"no tickets.md at {src} or in parent folders. Run: tickets init")
+    if cmd == "edit":
+        subprocess.run([*os.environ.get("EDITOR", "code").split(), str(src)])
+    elif cmd == "open":
+        to_html.open_page(to_html.write(src))
+    elif cmd == "watch":
+        to_html.write(src)
+        to_html.watch(src)
+    elif cmd == "lint":
+        w = tree.lint(tree.load(src))
+        print("\n".join(f"lint: {x}" for x in w) or "lint: clean")
+        sys.exit(1 if w else 0)
+    elif cmd == "mermaid":
+        to_mermaid.main([str(src), "--open"])
+    else:
+        sys.exit(__doc__.strip())
+
+
+if __name__ == "__main__":
+    main()

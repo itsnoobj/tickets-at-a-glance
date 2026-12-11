@@ -1,0 +1,6 @@
+*.view.html
+*.view.js
+*.view.md
+__pycache__/
+.DS_Store
+node_modules/
